@@ -7,7 +7,6 @@
   padding: clamp(.75rem, 3vh, 2.5rem) 0 1rem;
 }
 .hero h1 { margin: 0; font-size: clamp(2.7rem, 5.4vw, 4.25rem); }
-.hero .eyebrow { margin-bottom: .65rem; }
 .hero .prose { align-self: start; margin: 0; padding: 0; }
 .hero .prose p { max-width: none; }
 .hero .prose p:last-child { margin-bottom: 0; }
@@ -94,7 +93,6 @@ main { max-width: var(--wrap); margin-inline: auto; }
   .topbar nav { flex-basis: auto; }
   .hero { padding-block: .5rem .75rem; row-gap: 1.125rem; }
   .hero h1 { font-size: 2.4rem; }
-  .hero .eyebrow { font-size: .68rem; letter-spacing: .1em; }
   .hero .prose { font-size: .9375rem; line-height: 1.5; }
   #city-street { height: 76px; }
 }
