@@ -1,14 +1,14 @@
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   align-items: center;
-  gap: clamp(1rem, 3vh, 2rem);
+  row-gap: clamp(1.5rem, 4vh, 2.5rem);
   padding: clamp(.75rem, 3vh, 2.5rem) 0 1rem;
 }
-.hero h1 { margin-bottom: 1rem; font-size: clamp(2.7rem, 5.4vw, 4.25rem); }
+.hero h1 { margin: 0; font-size: clamp(2.7rem, 5.4vw, 4.25rem); }
 .hero .eyebrow { margin-bottom: .65rem; }
-.hero .prose { padding: 0; }
+.hero .prose { align-self: start; margin: 0; padding: 0; }
 .hero .prose p { max-width: none; }
 .hero .prose p:last-child { margin-bottom: 0; }
 main { max-width: var(--wrap); margin-inline: auto; }
@@ -82,6 +82,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 .street-toggle:hover, .street-toggle:focus-visible { text-decoration: underline; }
 @media (max-width: 720px) {
+  .hero { row-gap: 1.25rem; }
   .media-row { align-items: start; }
 }
 @media (max-width: 520px) {
@@ -91,7 +92,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   .banner-content { padding-inline: 1.125rem; }
   .topbar { align-items: baseline; flex-wrap: nowrap; gap: .75rem; padding-block: .875rem; }
   .topbar nav { flex-basis: auto; }
-  .hero { padding-block: .5rem .75rem; }
+  .hero { padding-block: .5rem .75rem; row-gap: 1.125rem; }
   .hero h1 { font-size: 2.4rem; }
   .hero .eyebrow { font-size: .68rem; letter-spacing: .1em; }
   .hero .prose { font-size: .9375rem; line-height: 1.5; }
