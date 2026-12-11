@@ -1,6 +1,5 @@
 /* ============================================================
    Atlas Kazemian — personal site
-   Concept: "World → Model" — one signal, continuous then quantized
    Palette: ink on warm paper, subtle gray traces
    ============================================================ */
 
@@ -57,7 +56,6 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   width: 100%;
   overflow: hidden;
-  min-height: clamp(420px, 66vh, 640px);
   display: flex;
   background: var(--paper);
 }
@@ -125,7 +123,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(2.5rem, 8vh, 5rem) 0 clamp(3.5rem, 11vh, 6rem);
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 0;
 }
 
 /* subtle paper halo keeps the name crisp over the traces */
@@ -300,7 +298,7 @@ main { padding: 0 var(--gutter); }
 
 /* ---------- prose ---------- */
 
-.prose { padding: clamp(3.5rem, 10vh, 6.5rem) 0 0; }
+.prose { padding: 1.25rem 0 0; }
 
 .prose p {
   max-width: var(--measure);
@@ -311,11 +309,30 @@ main { padding: 0 var(--gutter); }
 
 /* ---------- publications ---------- */
 
-.pubs {
+.demo, .pubs {
   max-width: var(--wrap);
-  margin: 0 auto;
-  padding: clamp(3rem, 9vh, 6rem) 0 clamp(4rem, 10vh, 7rem);
+  margin: clamp(2.5rem, 6vw, 4rem) auto 0;
 }
+.demo-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+}
+.demo-panel video { display: block; width: 100%; height: auto; border-radius: .35rem; }
+.demo-panel p { margin: 0; color: var(--ink-soft); }
+.demo-panel .demo-caption { margin-top: .75rem; font-size: .88rem; }
+.pubs h3 {
+  max-width: 36rem;
+  margin: 0 0 1.15rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.pubs { padding-bottom: clamp(4rem, 10vh, 7rem); }
+
+.pub-list + h3 { margin-top: 2.5rem; }
 
 .pub-list { list-style: none; margin: 0; padding: 0; }
 
@@ -393,7 +410,7 @@ main { padding: 0 var(--gutter); }
 /* ---------- responsive ---------- */
 
 @media (max-width: 720px) {
-  .banner { min-height: clamp(380px, 78vh, 560px); }
+  .demo-panel { grid-template-columns: 1fr; }
   /* drop the 5 nav links to their own line so they never overflow */
   .topbar { flex-wrap: wrap; }
   .topbar nav { flex: 0 0 100%; flex-wrap: wrap; justify-content: flex-end; gap: .5rem 1.1rem; }
