@@ -53,7 +53,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   justify-content: space-around;
   position: relative;
   overflow: hidden;
-  height: min(154px, 20.1vw);
+  height: min(164px, 21.4vw);
   border-bottom: 1px solid var(--rule);
   container-type: inline-size;
 }
@@ -72,12 +72,12 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 #city-street[data-running] > *, .cart .citizen { position: absolute; bottom: 0; left: 0; }
 .citizen.black {
-  --units: 65;
+  --units: 84.5;
   aspect-ratio: 120 / 78;
   background-image: url("../img/cats/black-chase.png");
 }
 .citizen.microduck { --units: 31; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); transform-origin: bottom center; }
-.citizen.gold { --units: 60; aspect-ratio: 96 / 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
+.citizen.gold { --units: 78; aspect-ratio: 96 / 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
 .citizen.ball { --units: 85.4; background-image: url("../img/robots/ball-metal.png"); }
 .citizen.r2d2 { --units: 64.4; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
 .citizen.b2emo { --units: 91; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }

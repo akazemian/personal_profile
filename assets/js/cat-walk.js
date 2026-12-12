@@ -20,7 +20,8 @@
   const bee = sprite('b2emo', 24);
   const black = sprite('black', 18);
   const duck = sprite('microduck', 11);
-  const duckLead = 60;
+  const duckLead = 66;
+  const pairEntry = duckLead + 16;
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
   const leftArm = sprite('left-arm', 12);
@@ -50,11 +51,11 @@
     const up = phase(t, 2.15, 3.2);
     const walk = phase(t, 4, 4.95);
     const down = phase(t, 4.95, crossing);
-    const approach = (gap - 73) * run ** 2;
+    const approach = (gap - 82) * run ** 2;
     const across = 42 * walk;
     // Land between the YAM bases, then walk to the edge.
     const flight = .22 * up + .78 * ease(up);
-    const offset = -gap + approach + (cartWidth - 13) * flight + across + 67 * down;
+    const offset = -gap + approach + (cartWidth - 13) * flight + across + 62 * down;
     const lift = deck * (up - down) + 364 * up * (1 - up) + 66 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
@@ -62,11 +63,11 @@
     const feet = 1 - .135 * crouch;
 
     let pose = 0;
-    if (t < 2.05) pose = step(distance + approach, 15, 4);
+    if (t < 2.05) pose = step(distance + approach, 19.5, 4);
     else if (up > 0 && up < 1) pose = up < .6 ? 5 : 0;
-    else if (walk > 0 && walk < 1) pose = step(across, 15, 4);
+    else if (walk > 0 && walk < 1) pose = step(across, 19.5, 4);
     else if (down > 0 && down < 1) pose = down < .6 ? 5 : 0;
-    else if (t >= crossing) pose = step(distance, 15, 4);
+    else if (t >= crossing) pose = step(distance, 19.5, 4);
 
     cat.pose(pose);
     cat.el.style.zIndex = up > .4 ? 1 : 0;
@@ -83,8 +84,8 @@
     const t = (x - mark) / speed;
     let catX = x, duckX = x + duckLead;
     let catY = 0, duckY = 0, tilt = 0;
-    let catFrame = step(x + 80, 18, 4);
-    let duckFrame = step(x + 80, 16, 8);
+    let catFrame = step(x + pairEntry, 23.4, 4);
+    let duckFrame = step(x + pairEntry, 16, 8);
 
     // On page load they are at the right edge. Save the first leap until
     // they enter from the left and have a full street to run across.
@@ -97,7 +98,7 @@
     } else if (intro) {
       catX -= speed * .65 * (1 - ease(phase(elapsed, .65, 1.6)));
       duckX = catX + duckLead;
-      catFrame = step(catX, 18, 4);
+      catFrame = step(catX, 23.4, 4);
       duckFrame = step(catX, 16, 8);
     } else if (t >= 0) {
       // Coil, twitch the tail, then spring forward with both paws out.
@@ -115,12 +116,12 @@
       if (t < .55) catFrame = t < .14 ? 5 : 6 + Math.floor(t * 10) % 2;
       else if (t < 1.04) catFrame = leap < .25 ? 8 : leap < .63 ? 9 : 10;
       else if (t < 1.15) catFrame = 11;
-      else catFrame = 12 + step(stride, 38, 6);
+      else catFrame = 12 + step(stride, 49.4, 6);
       duckFrame = t < .7 ? 8 : t < 1.28 ? 10 : step(duckX, 20, 8);
     }
     black.pose(catFrame);
     duck.pose(duckFrame);
-    black.el.style.transform = `translate(${px(catX - 32.5)}px, ${-px(catY)}px)`;
+    black.el.style.transform = `translate(${px(catX - 42.25)}px, ${-px(catY)}px)`;
     duck.el.style.transform = `translate(${px(duckX - 15.5)}px, ${-px(duckY)}px) rotate(${tilt}deg)`;
   }
 
@@ -145,7 +146,7 @@
     const r2Lead = lead + 72 + spacing;
     const beeLead = r2Lead + 92 + spacing;
     // The cat pauses to wave and crouch as B2EMO glides forward.
-    const catLead = beeLead + 120 + spacing;
+    const catLead = beeLead + 124 + spacing;
     const center = (offset, entry) => (rolling + offset + entry) % route - entry;
     const blueX = center(lead, 42.7);
     ball.el.style.transform = `translateX(${px(blueX - 42.7)}px)`;
@@ -160,7 +161,7 @@
     bee.pose(step(beeX + 45.5, 118, 24));
 
     // Wrap the pair together with the duck's beak just outside the left edge.
-    drawChase(center(catLead, duckLead + 16));
+    drawChase(center(catLead, pairEntry));
   }
 
   function tick(time) {
@@ -177,7 +178,7 @@
     if (!scale) return;
     width = street.clientWidth / scale;
     start = 102 + (width - compactWidth) * .29;
-    gap = Math.min(260, 86 + (width - compactWidth) * .16);
+    gap = Math.min(269, 95 + (width - compactWidth) * .16);
     const nextDuration = (width + cartWidth) / speed;
     if (elapsed > crossing) elapsed = crossing + (nextDuration - crossing) * phase(elapsed, crossing, duration);
     duration = nextDuration;
