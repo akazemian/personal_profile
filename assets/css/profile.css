@@ -53,7 +53,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   justify-content: space-around;
   position: relative;
   overflow: hidden;
-  height: min(184px, 24vw);
+  height: min(128px, 16.7vw);
   border-bottom: 1px solid var(--rule);
   container-type: inline-size;
 }
@@ -71,39 +71,39 @@ main { max-width: var(--wrap); margin-inline: auto; }
   image-rendering: pixelated;
 }
 #city-street[data-running] > *, .cart .citizen { position: absolute; bottom: 0; left: 0; }
-.citizen.black, .citizen.gold { aspect-ratio: 96 / 78; }
 .citizen.black {
-  --units: 52;
-  background-image: url("../img/cats/black-walk.png");
-  clip-path: inset(0 0 0 8%); /* Hide the stray pixel column behind the waving cat. */
+  --units: 65;
+  aspect-ratio: 120 / 78;
+  background-image: url("../img/cats/black-chase.png");
 }
-.citizen.microduck { --units: 22; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); }
-.citizen.gold { --units: 60; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
-.citizen.ball { --units: 122; background-image: url("../img/robots/ball-metal.png"); }
-.citizen.r2d2 { --units: 92; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
-.citizen.b2emo { --units: 130; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
-.cart { --units: 275; position: relative; aspect-ratio: 275 / 120; }
+.citizen.microduck { --units: 31; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); transform-origin: bottom center; }
+.citizen.gold { --units: 60; aspect-ratio: 96 / 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
+.citizen.ball { --units: 36.6; background-image: url("../img/robots/ball-metal.png"); }
+.citizen.r2d2 { --units: 27.6; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
+.citizen.b2emo { --units: 39; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
+.cart { --units: 161; position: relative; aspect-ratio: 161 / 105; }
 .cart .biped {
-  --units: 176;
-  left: calc(-8 * var(--unit));
-  bottom: calc(-2 * var(--unit));
+  --units: 52.8;
+  bottom: calc(-.6 * var(--unit));
   background-image: url("../img/robots/walker-metal.png");
 }
 .cart .table {
   --units: 116;
   aspect-ratio: 146 / 52;
-  left: calc(159 * var(--unit));
+  left: calc(45 * var(--unit));
   background-image: url("../img/robots/yam-table.png");
 }
-/* Raised push bar between the walker's hand and the cart's rear grip. */
+/* The walker's hand is just below the tabletop. */
 .cart .table::before {
   content: "";
   position: absolute;
-  bottom: 84%;
-  left: -14%;
-  width: 21%;
-  aspect-ratio: 24 / 54;
-  background: url("../img/robots/push-bar.svg") center / contain no-repeat;
+  bottom: 58%;
+  left: 1%;
+  width: 8%;
+  height: 20%;
+  border: calc(2 * var(--unit)) solid #161720;
+  border-top: none;
+  background: #848c9c;
 }
 .cart .yam {
   --units: 70;
@@ -111,9 +111,9 @@ main { max-width: var(--wrap); margin-inline: auto; }
   bottom: calc(35 * var(--unit));
   background-image: url("../img/robots/yam-arm.png?v=2");
 }
-.cart .left-arm { left: calc(156 * var(--unit)); }
+.cart .left-arm { left: calc(42 * var(--unit)); }
 .cart .right-arm {
-  left: calc(212 * var(--unit));
+  left: calc(98 * var(--unit));
   transform: scaleX(-1);
 }
 .street-toggle {

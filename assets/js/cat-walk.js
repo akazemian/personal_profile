@@ -18,9 +18,9 @@
   const ball = sprite('ball', 16);
   const r2 = sprite('r2d2', 24);
   const bee = sprite('b2emo', 24);
-  const black = sprite('black', 5);
+  const black = sprite('black', 18);
   const duck = sprite('microduck', 11);
-  const duckLead = 45;
+  const duckLead = 60;
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
   const leftArm = sprite('left-arm', 12);
@@ -29,10 +29,11 @@
   const speed = 46;
   const crossing = 5.6; // seconds from trailing the cart to walking ahead
   const deck = 34;
-  const cartWidth = 275;
+  const cartWidth = 161;
   const compactWidth = 100 / .12; // street width in sprite units at the mobile scale
-  let scale, width, start, gap, travel, duration;
+  let scale, width, start, gap, duration;
   let playing = !reducedMotion.matches;
+  let intro = true;
   let elapsed = 0;
   let lastTime;
   let request;
@@ -51,10 +52,10 @@
     const down = phase(t, 4.95, crossing);
     const approach = (gap - 73) * run ** 2;
     const across = 42 * walk;
-    // Clear the tall walker, land between the YAM bases, then walk to the edge.
-    const flight = .15 * up + .85 * ease(up);
-    const offset = -gap + approach + 262 * flight + across + 67 * down;
-    const lift = deck * (up - down) + 514 * up * (1 - up) + 66 * down * (1 - down);
+    // Land between the YAM bases, then walk to the edge.
+    const flight = .45 * up + .55 * ease(up);
+    const offset = -gap + approach + 148 * flight + across + 67 * down;
+    const lift = deck * (up - down) + 216 * up * (1 - up) + 66 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
       Math.sin(Math.PI * phase(t, 3.2, 3.45)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
@@ -75,54 +76,90 @@
     rightArm.pose(Math.round(11 * (ease(phase(t, 2, 2.85)) - ease(phase(t, 5.2, 6.05)))));
   }
 
+  // Use the pair's normal position as a clock, so pausing or looping
+  // the street also freezes or resets the whole chase.
+  function drawChase(x) {
+    const mark = 82;
+    const t = (x - mark) / speed;
+    let catX = x, duckX = x + duckLead;
+    let catY = 0, duckY = 0, tilt = 0;
+    let catFrame = step(x + 80, 18, 4);
+    let duckFrame = step(x + 80, 16, 8);
+
+    // On page load they are at the right edge. Save the first leap until
+    // they enter from the left and have a full street to run across.
+    if (x < 0) intro = false;
+    if (intro && elapsed < .65) {
+      catX -= speed * elapsed;
+      duckX = catX + duckLead;
+      catFrame = 3 + Math.floor(elapsed * 6) % 2;
+      duckFrame = 8 + Math.round(2 * Math.sin(Math.PI * elapsed / .65));
+    } else if (intro) {
+      catX -= speed * .65 * (1 - ease(phase(elapsed, .65, 1.6)));
+      duckX = catX + duckLead;
+      catFrame = step(catX, 18, 4);
+      duckFrame = step(catX, 16, 8);
+    } else if (t >= 0) {
+      // Coil, twitch the tail, then spring forward with both paws out.
+      const leap = phase(t, .55, 1.04);
+      const dodge = phase(t, .86, 1.28);
+      // A burst from the landing into a continuous gallop. Microduck
+      // keeps a small lead, even as the cat closes in between bounds.
+      const run = Math.max(0, t - 1.15);
+      const stride = 80 * run + 38 * (1 - Math.exp(-1.6 * run));
+      catX = mark - 5 * ease(phase(t, 0, .48)) + 57 * leap + stride;
+      catY = 76 * leap * (1 - leap);
+      duckX = mark + duckLead + 61 * dodge + stride + 11 * Math.sin(3 * run);
+      duckY = 94 * dodge * (1 - dodge);
+      tilt = -14 * Math.sin(Math.PI * dodge) + 10 * dodge;
+      if (t < .55) catFrame = t < .14 ? 5 : 6 + Math.floor(t * 10) % 2;
+      else if (t < 1.04) catFrame = leap < .25 ? 8 : leap < .63 ? 9 : 10;
+      else if (t < 1.15) catFrame = 11;
+      else catFrame = 12 + step(stride, 38, 6);
+      duckFrame = t < .7 ? 8 : t < 1.28 ? 10 : step(duckX, 20, 8);
+    }
+    black.pose(catFrame);
+    duck.pose(duckFrame);
+    black.el.style.transform = `translate(${px(catX - 32.5)}px, ${-px(catY)}px)`;
+    duck.el.style.transform = `translate(${px(duckX - 15.5)}px, ${-px(duckY)}px) rotate(${tilt}deg)`;
+  }
+
   function draw() {
     const route = width + cartWidth;
     const t = elapsed;
-    const distance = t < crossing ? travel * t / crossing : travel + (t - crossing) * speed;
+    const distance = t * speed;
     // Once the cart clears the right edge, the cat can fall back behind it
     // offscreen. Use negative time for the walk into the next lap.
     const wrapped = start + distance >= width;
     const x = start + distance - (wrapped ? route : 0);
     cart.style.transform = `translateX(${px(x)}px)`;
     const rolling = x + cartWidth;
-    walker.pose(step(rolling, 51, 8));
+    walker.pose(step(rolling, 16, 8));
     table.pose(step(rolling, 30, 8));
     drawCat(x, rolling, wrapped ? t - duration : t);
 
-    // On small screens the leaders open a gap for the landing, then
-    // ease back to their original spacing while the cart re-enters.
+    // Keep space ahead of the cart for the orange cat's landing.
     const free = width - start - cartWidth;
-    const entry = duckLead + 11;
-    // Leave room for each body, the cat's 30-unit pause and the duck's beak.
-    const spacing = Math.max(0, (free - 456) / 5);
+    const spacing = Math.max(70, (free - 220) / 5);
     const lead = 45 + spacing;
-    const r2Lead = lead + 88 + spacing;
-    const beeLead = r2Lead + 122 + spacing;
-    const catLead = beeLead + 126 + spacing;
-    const extra = Math.max(0, 135 - lead) * Math.min(t / crossing, 1, (route - distance) / (start + cartWidth));
-    const center = (offset, entry) => (rolling + offset + extra + entry) % route - entry;
-    const blueX = center(lead, 61);
-    ball.el.style.transform = `translateX(${px(blueX - 61)}px)`;
-    ball.pose(step(blueX + 61, 141, 16));
+    const r2Lead = lead + 24 + spacing;
+    const beeLead = r2Lead + 34 + spacing;
+    const catLead = beeLead + 50 + spacing;
+    const center = (offset, entry) => (rolling + offset + entry) % route - entry;
+    const blueX = center(lead, 18.3);
+    ball.el.style.transform = `translateX(${px(blueX - 18.3)}px)`;
+    ball.pose(step(blueX + 18.3, 42, 16));
 
     // Keep both bases on the street. Only the head and dome move in the frames.
-    const r2X = center(r2Lead, 46);
-    const beeX = center(beeLead, 65);
-    r2.el.style.transform = `translateX(${px(r2X - 46)}px)`;
-    bee.el.style.transform = `translateX(${px(beeX - 65)}px)`;
-    r2.pose(step(r2X + 46, 156, 24));
-    bee.pose(step(beeX + 65, 118, 24));
+    const r2X = center(r2Lead, 13.8);
+    const beeX = center(beeLead, 19.5);
+    r2.el.style.transform = `translateX(${px(r2X - 13.8)}px)`;
+    bee.el.style.transform = `translateX(${px(beeX - 19.5)}px)`;
+    r2.pose(step(r2X + 13.8, 156, 24));
+    bee.pose(step(beeX + 19.5, 118, 24));
 
     // Wrap the pair together with the duck's beak just outside the left edge.
-    const blackX = center(catLead, entry);
-    const wave = (blackX - width * .84) / 30;
-    const pause = Math.max(0, 1 - Math.abs(wave - 1)) * 30;
-    const waving = wave >= 0 && wave < 1;
-    const pairX = blackX - pause;
-    black.el.style.transform = `translateX(${px(pairX - 26)}px)`;
-    duck.el.style.transform = `translateX(${px(pairX + duckLead - 11)}px)`;
-    black.pose(waving ? 3 + Math.floor(wave * 4) % 2 : step(pairX + entry, 18, 4));
-    duck.pose(waving ? 8 + Math.round(2 * Math.sin(Math.PI * wave)) : step(pairX + entry, 11, 8));
+    drawChase(center(catLead, duckLead + 16));
   }
 
   function tick(time) {
@@ -140,8 +177,7 @@
     width = street.clientWidth / scale;
     start = 102 + (width - compactWidth) * .29;
     gap = Math.min(260, 86 + (width - compactWidth) * .16);
-    travel = Math.min(speed * crossing, width - start - 368);
-    const nextDuration = crossing + (width + cartWidth - travel) / speed;
+    const nextDuration = (width + cartWidth) / speed;
     if (elapsed > crossing) elapsed = crossing + (nextDuration - crossing) * phase(elapsed, crossing, duration);
     duration = nextDuration;
     draw();
