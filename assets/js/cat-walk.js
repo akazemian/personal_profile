@@ -20,16 +20,17 @@
   const bee = sprite('b2emo', 24);
   const black = sprite('black', 5);
   const duck = sprite('microduck', 11);
-  const duckLead = 62;
+  const duckLead = 45;
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
   const leftArm = sprite('left-arm', 12);
   const rightArm = sprite('right-arm', 12);
   const cat = sprite('gold', 6);
-  const speed = 42;
+  const speed = 46;
   const crossing = 5.6; // seconds from trailing the cart to walking ahead
-  const deck = 43;
-  const cartWidth = 220;
+  const deck = 34;
+  const cartWidth = 275;
+  const compactWidth = 100 / .12; // street width in sprite units at the mobile scale
   let scale, width, start, gap, travel, duration;
   let playing = !reducedMotion.matches;
   let elapsed = 0;
@@ -45,24 +46,26 @@
     // Positions are relative to the moving cart. Only the run on the ground
     // and the walk across the deck advance the paws against their surface.
     const run = phase(t, 1, 2.1);
-    const up = phase(t, 2.15, 3);
+    const up = phase(t, 2.15, 3.2);
     const walk = phase(t, 4, 4.95);
     const down = phase(t, 4.95, crossing);
-    const approach = (gap - 79) * run ** 2;
-    const across = 55 * walk;
-    const offset = -gap + approach + 189 * up + across + 81 * down;
-    const lift = deck * (up - down) + 208 * up * (1 - up) + 83 * down * (1 - down);
+    const approach = (gap - 73) * run ** 2;
+    const across = 42 * walk;
+    // Clear the tall walker, land between the YAM bases, then walk to the edge.
+    const flight = .15 * up + .85 * ease(up);
+    const offset = -gap + approach + 262 * flight + across + 67 * down;
+    const lift = deck * (up - down) + 514 * up * (1 - up) + 66 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
-      Math.sin(Math.PI * phase(t, 3, 3.25)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
+      Math.sin(Math.PI * phase(t, 3.2, 3.45)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
     const feet = 1 - .135 * crouch;
 
     let pose = 0;
-    if (t < 2.05) pose = step(distance + approach, 19, 4);
+    if (t < 2.05) pose = step(distance + approach, 15, 4);
     else if (up > 0 && up < 1) pose = up < .6 ? 5 : 0;
-    else if (walk > 0 && walk < 1) pose = step(across, 19, 4);
+    else if (walk > 0 && walk < 1) pose = step(across, 15, 4);
     else if (down > 0 && down < 1) pose = down < .6 ? 5 : 0;
-    else if (t >= crossing) pose = step(distance, 19, 4);
+    else if (t >= crossing) pose = step(distance, 15, 4);
 
     cat.pose(pose);
     cat.el.style.zIndex = up > .4 ? 1 : 0;
@@ -82,33 +85,33 @@
     const x = start + distance - (wrapped ? route : 0);
     cart.style.transform = `translateX(${px(x)}px)`;
     const rolling = x + cartWidth;
-    walker.pose(step(rolling, 26, 8));
-    table.pose(step(rolling, 38, 8));
+    walker.pose(step(rolling, 51, 8));
+    table.pose(step(rolling, 30, 8));
     drawCat(x, rolling, wrapped ? t - duration : t);
 
     // On small screens the leaders open a gap for the landing, then
     // ease back to their original spacing while the cart re-enters.
     const free = width - start - cartWidth;
-    const entry = duckLead + 21;
+    const entry = duckLead + 11;
     // Leave room for each body, the cat's 30-unit pause and the duck's beak.
-    const spacing = Math.max(0, (free - 362) / 5.7);
-    const lead = 44 + spacing;
-    const r2Lead = lead + 57 + spacing;
-    const beeLead = r2Lead + 70 + spacing;
-    const catLead = beeLead + 98 + spacing;
+    const spacing = Math.max(0, (free - 456) / 5);
+    const lead = 45 + spacing;
+    const r2Lead = lead + 88 + spacing;
+    const beeLead = r2Lead + 122 + spacing;
+    const catLead = beeLead + 126 + spacing;
     const extra = Math.max(0, 135 - lead) * Math.min(t / crossing, 1, (route - distance) / (start + cartWidth));
     const center = (offset, entry) => (rolling + offset + extra + entry) % route - entry;
-    const blueX = center(lead, 35);
-    ball.el.style.transform = `translateX(${px(blueX - 34)}px)`;
-    ball.pose(step(blueX + 35, 79, 16));
+    const blueX = center(lead, 61);
+    ball.el.style.transform = `translateX(${px(blueX - 61)}px)`;
+    ball.pose(step(blueX + 61, 141, 16));
 
     // Keep both bases on the street. Only the head and dome move in the frames.
-    const r2X = center(r2Lead, 25);
-    const beeX = center(beeLead, 31);
-    r2.el.style.transform = `translateX(${px(r2X - 25)}px)`;
-    bee.el.style.transform = `translateX(${px(beeX - 31)}px)`;
-    r2.pose(step(r2X + 25, 156, 24));
-    bee.pose(step(beeX + 31, 118, 24));
+    const r2X = center(r2Lead, 46);
+    const beeX = center(beeLead, 65);
+    r2.el.style.transform = `translateX(${px(r2X - 46)}px)`;
+    bee.el.style.transform = `translateX(${px(beeX - 65)}px)`;
+    r2.pose(step(r2X + 46, 156, 24));
+    bee.pose(step(beeX + 65, 118, 24));
 
     // Wrap the pair together with the duck's beak just outside the left edge.
     const blackX = center(catLead, entry);
@@ -116,10 +119,10 @@
     const pause = Math.max(0, 1 - Math.abs(wave - 1)) * 30;
     const waving = wave >= 0 && wave < 1;
     const pairX = blackX - pause;
-    black.el.style.transform = `translateX(${px(pairX - 35)}px)`;
-    duck.el.style.transform = `translateX(${px(pairX + duckLead - 21)}px)`;
-    black.pose(waving ? 3 + Math.floor(wave * 4) % 2 : step(pairX + entry, 25, 4));
-    duck.pose(waving ? 8 + Math.round(2 * Math.sin(Math.PI * wave)) : step(pairX + entry, 21, 8));
+    black.el.style.transform = `translateX(${px(pairX - 26)}px)`;
+    duck.el.style.transform = `translateX(${px(pairX + duckLead - 11)}px)`;
+    black.pose(waving ? 3 + Math.floor(wave * 4) % 2 : step(pairX + entry, 18, 4));
+    duck.pose(waving ? 8 + Math.round(2 * Math.sin(Math.PI * wave)) : step(pairX + entry, 11, 8));
   }
 
   function tick(time) {
@@ -135,9 +138,9 @@
     scale = cart.getBoundingClientRect().width / cartWidth;
     if (!scale) return;
     width = street.clientWidth / scale;
-    start = 110 + (width - 694) * .3;
-    gap = Math.min(260, 101 + (width - 694) * .16);
-    travel = Math.min(speed * crossing, width - start - 328);
+    start = 102 + (width - compactWidth) * .29;
+    gap = Math.min(260, 86 + (width - compactWidth) * .16);
+    travel = Math.min(speed * crossing, width - start - 368);
     const nextDuration = crossing + (width + cartWidth - travel) / speed;
     if (elapsed > crossing) elapsed = crossing + (nextDuration - crossing) * phase(elapsed, crossing, duration);
     duration = nextDuration;
