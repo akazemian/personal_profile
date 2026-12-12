@@ -58,7 +58,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   container-type: inline-size;
 }
 .citizen, .cart {
-  --unit: min(1px, .175cqw);
+  --unit: min(1px, .144cqw);
   display: block;
   flex: none;
   width: calc(var(--units) * 1px);
@@ -80,6 +80,8 @@ main { max-width: var(--wrap); margin-inline: auto; }
 .citizen.microduck { --units: 42; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); }
 .citizen.gold { --units: 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
 .citizen.ball { --units: 68; background-image: url("../img/robots/ball-metal.png"); }
+.citizen.r2d2 { --units: 50; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
+.citizen.b2emo { --units: 62; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
 .cart { --units: 220; position: relative; aspect-ratio: 220 / 140; }
 .citizen.biped { --units: 86; background-image: url("../img/robots/walker-metal.png"); }
 .cart .table {

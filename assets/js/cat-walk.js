@@ -16,6 +16,8 @@
   }
 
   const ball = sprite('ball', 16);
+  const r2 = sprite('r2d2', 24);
+  const bee = sprite('b2emo', 24);
   const black = sprite('black', 5);
   const duck = sprite('microduck', 11);
   const duckLead = 62;
@@ -88,16 +90,28 @@
     // ease back to their original spacing while the cart re-enters.
     const free = width - start - cartWidth;
     const entry = duckLead + 21;
-    const pairGap = 84;
-    const lead = Math.min(free / 3, free - entry - pairGap - 22);
+    // Leave room for each body, the cat's 30-unit pause and the duck's beak.
+    const spacing = Math.max(0, (free - 362) / 5.7);
+    const lead = 44 + spacing;
+    const r2Lead = lead + 57 + spacing;
+    const beeLead = r2Lead + 70 + spacing;
+    const catLead = beeLead + 98 + spacing;
     const extra = Math.max(0, 135 - lead) * Math.min(t / crossing, 1, (route - distance) / (start + cartWidth));
     const center = (offset, entry) => (rolling + offset + extra + entry) % route - entry;
     const blueX = center(lead, 35);
     ball.el.style.transform = `translateX(${px(blueX - 34)}px)`;
     ball.pose(step(blueX + 35, 79, 16));
 
+    // Keep both bases on the street. Only the head and dome move in the frames.
+    const r2X = center(r2Lead, 25);
+    const beeX = center(beeLead, 31);
+    r2.el.style.transform = `translateX(${px(r2X - 25)}px)`;
+    bee.el.style.transform = `translateX(${px(beeX - 31)}px)`;
+    r2.pose(step(r2X + 25, 156, 24));
+    bee.pose(step(beeX + 31, 118, 24));
+
     // Wrap the pair together with the duck's beak just outside the left edge.
-    const blackX = center(Math.max(lead + pairGap, (free + lead - duckLead) / 2), entry);
+    const blackX = center(catLead, entry);
     const wave = (blackX - width * .84) / 30;
     const pause = Math.max(0, 1 - Math.abs(wave - 1)) * 30;
     const waving = wave >= 0 && wave < 1;
@@ -121,8 +135,8 @@
     scale = cart.getBoundingClientRect().width / cartWidth;
     if (!scale) return;
     width = street.clientWidth / scale;
-    start = 114 + (width - 540) * .3;
-    gap = Math.min(260, 104 + (width - 540) * .16);
+    start = 110 + (width - 694) * .3;
+    gap = Math.min(260, 101 + (width - 694) * .16);
     travel = Math.min(speed * crossing, width - start - 328);
     const nextDuration = crossing + (width + cartWidth - travel) / speed;
     if (elapsed > crossing) elapsed = crossing + (nextDuration - crossing) * phase(elapsed, crossing, duration);
