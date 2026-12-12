@@ -19,7 +19,8 @@
   const black = sprite('black', 5);
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
-  const arm = sprite('yam', 12);
+  const leftArm = sprite('left-arm', 12);
+  const rightArm = sprite('right-arm', 12);
   const cat = sprite('gold', 6);
   const speed = 42;
   const crossing = 5.6; // seconds from trailing the cart to walking ahead
@@ -41,11 +42,11 @@
     // and the walk across the deck advance the paws against their surface.
     const run = phase(t, 1, 2.1);
     const up = phase(t, 2.15, 3);
-    const walk = phase(t, 3.75, 4.95);
+    const walk = phase(t, 4, 4.95);
     const down = phase(t, 4.95, crossing);
     const approach = (gap - 79) * run ** 2;
-    const across = 86 * walk;
-    const offset = -gap + approach + 158 * up + across + 81 * down;
+    const across = 55 * walk;
+    const offset = -gap + approach + 189 * up + across + 81 * down;
     const lift = deck * (up - down) + 208 * up * (1 - up) + 83 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
@@ -55,15 +56,16 @@
     let pose = 0;
     if (t < 2.05) pose = step(distance + approach, 19, 4);
     else if (up > 0 && up < 1) pose = up < .6 ? 5 : 0;
-    else if (t >= 3.75 && t < 4.95) pose = step(across, 19, 4);
+    else if (walk > 0 && walk < 1) pose = step(across, 19, 4);
     else if (down > 0 && down < 1) pose = down < .6 ? 5 : 0;
     else if (t >= crossing) pose = step(distance, 19, 4);
 
     cat.pose(pose);
-    cat.el.style.zIndex = up > .55 ? 1 : 0;
+    cat.el.style.zIndex = up > .4 ? 1 : 0;
     cat.el.style.transform = `translate(${px(x + offset)}px, ${-px(lift)}px) rotate(${angle}deg) scaleY(${feet})`;
-    // Raise the gripper to let the cat cross, keeping the base bolted down.
-    arm.pose(Math.round(11 * (ease(phase(t, 3.3, 4.2)) - ease(phase(t, 5.2, 6.3)))));
+    // The near arm lifts first. Keep the far gripper up until the cat hops down.
+    leftArm.pose(Math.round(11 * (ease(phase(t, 1.7, 2.55)) - ease(phase(t, 4.55, 5.4)))));
+    rightArm.pose(Math.round(11 * (ease(phase(t, 2, 2.85)) - ease(phase(t, 5.2, 6.05)))));
   }
 
   function draw() {

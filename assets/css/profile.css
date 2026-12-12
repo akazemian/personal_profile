@@ -75,7 +75,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
 .citizen.black { --units: 70; background-image: url("../img/cats/black-walk.png"); }
 .citizen.gold { --units: 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
 .citizen.ball { --units: 68; background-image: url("../img/robots/ball-metal.png"); }
-.cart { --units: 220; position: relative; aspect-ratio: 220 / 116; }
+.cart { --units: 220; position: relative; aspect-ratio: 220 / 140; }
 .citizen.biped { --units: 86; background-image: url("../img/robots/walker-metal.png"); }
 .cart .table {
   --units: 146;
@@ -85,10 +85,14 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 .cart .yam {
   --units: 96;
-  aspect-ratio: 96 / 72;
-  left: calc(136 * var(--unit));
+  aspect-ratio: 1;
   bottom: calc(44 * var(--unit));
-  background-image: url("../img/robots/yam-arm.png");
+  background-image: url("../img/robots/yam-arm.png?v=2");
+}
+.cart .left-arm { left: calc(66 * var(--unit)); }
+.cart .right-arm {
+  left: calc(137 * var(--unit));
+  transform: scaleX(-1);
 }
 .street-toggle {
   position: absolute;
