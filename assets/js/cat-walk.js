@@ -20,7 +20,8 @@
   const bee = sprite('b2emo', 24);
   const black = sprite('black', 18);
   const duck = sprite('microduck', 11);
-  const duckLead = 66;
+  const duckLead = 82;
+  const walkStride = 32.76;
   const pairEntry = duckLead + 16;
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
@@ -84,7 +85,7 @@
     const t = (x - mark) / speed;
     let catX = x, duckX = x + duckLead;
     let catY = 0, duckY = 0, tilt = 0;
-    let catFrame = step(x + pairEntry, 23.4, 4);
+    let catFrame = step(x + pairEntry, walkStride, 4);
     let duckFrame = step(x + pairEntry, 16, 8);
 
     // On page load they are at the right edge. Save the first leap until
@@ -98,7 +99,7 @@
     } else if (intro) {
       catX -= speed * .65 * (1 - ease(phase(elapsed, .65, 1.6)));
       duckX = catX + duckLead;
-      catFrame = step(catX, 23.4, 4);
+      catFrame = step(catX, walkStride, 4);
       duckFrame = step(catX, 16, 8);
     } else if (t >= 0) {
       // Coil, twitch the tail, then spring forward with both paws out.
@@ -116,12 +117,12 @@
       if (t < .55) catFrame = t < .14 ? 5 : 6 + Math.floor(t * 10) % 2;
       else if (t < 1.04) catFrame = leap < .25 ? 8 : leap < .63 ? 9 : 10;
       else if (t < 1.15) catFrame = 11;
-      else catFrame = 12 + step(stride, 49.4, 6);
+      else catFrame = 12 + step(stride, 69.16, 6);
       duckFrame = t < .7 ? 8 : t < 1.28 ? 10 : step(duckX, 20, 8);
     }
     black.pose(catFrame);
     duck.pose(duckFrame);
-    black.el.style.transform = `translate(${px(catX - 42.25)}px, ${-px(catY)}px)`;
+    black.el.style.transform = `translate(${px(catX - 59.15)}px, ${-px(catY)}px)`;
     duck.el.style.transform = `translate(${px(duckX - 15.5)}px, ${-px(duckY)}px) rotate(${tilt}deg)`;
   }
 
@@ -142,11 +143,15 @@
     // Keep space ahead of the cart for the orange cat's landing.
     const free = width - start - cartWidth;
     const spacing = Math.max(0, (free - 496) / 5);
-    const lead = 116 + spacing;
-    const r2Lead = lead + 72 + spacing;
-    const beeLead = r2Lead + 92 + spacing;
+    // Compact screens need a little extra space only while the orange
+    // cat walks ahead of the table. Close the gap as the cart wraps.
+    const extra = Math.max(0, 23 - spacing) *
+      (ease(phase(t, 1.6, crossing)) - ease(phase(t, duration - 7, duration)));
+    const lead = 93 + spacing + extra;
+    const r2Lead = lead + 67 + spacing;
+    const beeLead = r2Lead + 88 + spacing;
     // The cat pauses to wave and crouch as B2EMO glides forward.
-    const catLead = beeLead + 124 + spacing;
+    const catLead = beeLead + 140 + spacing;
     const center = (offset, entry) => (rolling + offset + entry) % route - entry;
     const blueX = center(lead, 42.7);
     ball.el.style.transform = `translateX(${px(blueX - 42.7)}px)`;

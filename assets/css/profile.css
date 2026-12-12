@@ -72,7 +72,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 #city-street[data-running] > *, .cart .citizen { position: absolute; bottom: 0; left: 0; }
 .citizen.black {
-  --units: 84.5;
+  --units: 118.3;
   aspect-ratio: 120 / 78;
   background-image: url("../img/cats/black-chase.png");
 }
