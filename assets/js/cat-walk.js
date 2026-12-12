@@ -2,56 +2,104 @@
   const street = document.getElementById('city-street');
   const toggle = document.querySelector('.street-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const characters = [
-    { name: 'ball', frames: 16, stride: 65 },
-    { name: 'black', frames: 5, gait: 4, stride: 34, wave: [3, 4, 3, 4] },
-    { name: 'treads', frames: 12, stride: 20 },
-    { name: 'gold', frames: 6, gait: 4, stride: 23, wave: [4, 5, 4, 5] },
-    { name: 'biped', frames: 8, stride: 26 }
-  ];
-  for (const character of characters) {
-    character.el = street.querySelector(`.${character.name}`);
-    character.el.style.backgroundSize = `${character.frames * 100}% 100%`;
-    character.nativeWidth = character.wave ? 96 : 56;
+  const cart = street.querySelector('.cart');
+
+  function sprite(name, frames) {
+    const el = street.querySelector('.' + name);
+    el.style.backgroundSize = `${frames * 100}% 100%`;
+    return {
+      el,
+      pose(index) {
+        el.style.backgroundPositionX = `${100 * index / (frames - 1)}%`;
+      }
+    };
   }
 
-  const speed = 42; // CSS pixels per second along the street
+  const ball = sprite('ball', 16);
+  const black = sprite('black', 5);
+  const walker = sprite('biped', 8);
+  const table = sprite('table', 8);
+  const arm = sprite('yam', 12);
+  const cat = sprite('gold', 6);
+  const speed = 42;
+  const crossing = 5.6; // seconds from trailing the cart to walking ahead
+  const deck = 43;
+  const cartWidth = 220;
+  let scale, width, start, gap, travel, duration;
   let playing = !reducedMotion.matches;
-  let streetWidth = 0;
-  let lap = 0;
+  let elapsed = 0;
   let lastTime;
   let request;
 
+  const phase = (time, from, to) => Math.max(0, Math.min(1, (time - from) / (to - from)));
+  const ease = t => t * t * (3 - 2 * t);
+  const step = (distance, stride, frames) => Math.floor(distance * frames / stride) % frames;
+  const px = x => Math.round(x * scale);
+
+  function drawCat(x, distance, t) {
+    // Positions are relative to the moving cart. Only the run on the ground
+    // and the walk across the deck advance the paws against their surface.
+    const run = phase(t, 1, 2.1);
+    const up = phase(t, 2.15, 3);
+    const walk = phase(t, 3.75, 4.95);
+    const down = phase(t, 4.95, crossing);
+    const approach = (gap - 79) * run ** 2;
+    const across = 86 * walk;
+    const offset = -gap + approach + 158 * up + across + 81 * down;
+    const lift = deck * (up - down) + 208 * up * (1 - up) + 83 * down * (1 - down);
+    const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
+    const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
+      Math.sin(Math.PI * phase(t, 3, 3.25)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
+    const feet = 1 - .135 * crouch;
+
+    let pose = 0;
+    if (t < 2.05) pose = step(distance + approach, 19, 4);
+    else if (up > 0 && up < 1) pose = up < .6 ? 5 : 0;
+    else if (t >= 3.75 && t < 4.95) pose = step(across, 19, 4);
+    else if (down > 0 && down < 1) pose = down < .6 ? 5 : 0;
+    else if (t >= crossing) pose = step(distance, 19, 4);
+
+    cat.pose(pose);
+    cat.el.style.zIndex = up > .55 ? 1 : 0;
+    cat.el.style.transform = `translate(${px(x + offset)}px, ${-px(lift)}px) rotate(${angle}deg) scaleY(${feet})`;
+    // Raise the gripper to let the cat cross, keeping the base bolted down.
+    arm.pose(Math.round(11 * (ease(phase(t, 3.3, 4.2)) - ease(phase(t, 5.2, 6.3)))));
+  }
+
   function draw() {
-    for (const c of characters) {
-      const route = streetWidth + c.width;
-      const progress = (lap + c.start) % 1;
-      let distance = progress * route;
-      let waveFrame;
-      if (c.wave) {
-        // On a narrow street, keep moving during the wave to leave the next citizen room.
-        const waveLength = 30;
-        const room = Math.max(0, streetWidth / characters.length - c.width - 8);
-        const lag = Math.min(waveLength, room);
-        const wavePhase = (distance - streetWidth * 0.85) / waveLength;
-        if (wavePhase >= 0 && wavePhase < 1) {
-          distance -= wavePhase * lag;
-          waveFrame = c.wave[Math.floor(wavePhase * c.wave.length)];
-        } else if (wavePhase >= 1 && wavePhase < 2) {
-          distance -= (2 - wavePhase) * lag;
-        }
-      }
-      const cycle = c.stride * c.width / c.nativeWidth;
-      const gait = c.gait || c.frames;
-      const frame = waveFrame ?? Math.floor(distance * gait / cycle) % gait;
-      c.el.style.transform = `translateX(${Math.round(distance - c.width)}px)`;
-      c.el.style.backgroundPositionX = `${100 * frame / (c.frames - 1)}%`;
-    }
+    const route = width + cartWidth;
+    const t = elapsed;
+    const distance = t < crossing ? travel * t / crossing : travel + (t - crossing) * speed;
+    // Once the cart clears the right edge, the cat can fall back behind it
+    // offscreen. Use negative time for the walk into the next lap.
+    const wrapped = start + distance >= width;
+    const x = start + distance - (wrapped ? route : 0);
+    cart.style.transform = `translateX(${px(x)}px)`;
+    const rolling = x + cartWidth;
+    walker.pose(step(rolling, 26, 8));
+    table.pose(step(rolling, 38, 8));
+    drawCat(x, rolling, wrapped ? t - duration : t);
+
+    // On small screens the two leaders open a gap for the landing, then
+    // ease back to their original spacing while the cart re-enters.
+    const free = width - start - cartWidth;
+    const lead = Math.max(73, free / 3);
+    const extra = Math.max(0, 135 - lead) * Math.min(t / crossing, 1, (route - distance) / (start + cartWidth));
+    const center = offset => (rolling + offset + extra + 35) % route - 35;
+    const blueX = center(lead);
+    ball.el.style.transform = `translateX(${px(blueX - 34)}px)`;
+    ball.pose(step(blueX + 35, 79, 16));
+
+    const blackX = center(Math.max(lead + 78, (free + lead) / 2));
+    const wave = (blackX - width * .8) / 30;
+    const pause = Math.max(0, 1 - Math.abs(wave - 1)) * 30;
+    black.el.style.transform = `translateX(${px(blackX - pause - 35)}px)`;
+    black.pose(wave >= 0 && wave < 1 ? 3 + Math.floor(wave * 4) % 2 : step(blackX + 35 - pause, 25, 4));
   }
 
   function tick(time) {
-    if (lastTime !== undefined && streetWidth) {
-      lap = (lap + Math.min(time - lastTime, 100) * speed / (1000 * (streetWidth + 76))) % 1;
+    if (lastTime !== undefined) {
+      elapsed = (elapsed + Math.min(time - lastTime, 100) / 1000) % duration;
     }
     lastTime = time;
     draw();
@@ -59,13 +107,16 @@
   }
 
   function measure() {
-    streetWidth = street.clientWidth;
-    for (const [i, c] of characters.entries()) {
-      c.width = c.el.getBoundingClientRect().width;
-      // Begin with all five characters visible, equally spaced by their centers.
-      c.start = ((i + 0.5) / characters.length * streetWidth + c.width / 2) / (streetWidth + c.width);
-    }
-    if (streetWidth) draw();
+    scale = cart.getBoundingClientRect().width / cartWidth;
+    if (!scale) return;
+    width = street.clientWidth / scale;
+    start = 114 + (width - 540) * .3;
+    gap = Math.min(260, 104 + (width - 540) * .16);
+    travel = Math.min(speed * crossing, width - start - 328);
+    const nextDuration = crossing + (width + cartWidth - travel) / speed;
+    if (elapsed > crossing) elapsed = crossing + (nextDuration - crossing) * phase(elapsed, crossing, duration);
+    duration = nextDuration;
+    draw();
   }
 
   function updatePlayback() {
