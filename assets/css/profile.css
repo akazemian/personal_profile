@@ -58,7 +58,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   container-type: inline-size;
 }
 .citizen, .cart {
-  --unit: min(1px, .185cqw);
+  --unit: min(1px, .175cqw);
   display: block;
   flex: none;
   width: calc(var(--units) * 1px);
@@ -72,7 +72,12 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 #city-street[data-running] > *, .cart .citizen { position: absolute; bottom: 0; left: 0; }
 .citizen.black, .citizen.gold { aspect-ratio: 96 / 78; }
-.citizen.black { --units: 70; background-image: url("../img/cats/black-walk.png"); }
+.citizen.black {
+  --units: 70;
+  background-image: url("../img/cats/black-walk.png");
+  clip-path: inset(0 0 0 8%); /* Hide the stray pixel column behind the waving cat. */
+}
+.citizen.microduck { --units: 42; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); }
 .citizen.gold { --units: 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
 .citizen.ball { --units: 68; background-image: url("../img/robots/ball-metal.png"); }
 .cart { --units: 220; position: relative; aspect-ratio: 220 / 140; }

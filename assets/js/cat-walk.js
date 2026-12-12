@@ -17,6 +17,8 @@
 
   const ball = sprite('ball', 16);
   const black = sprite('black', 5);
+  const duck = sprite('microduck', 11);
+  const duckLead = 62;
   const walker = sprite('biped', 8);
   const table = sprite('table', 8);
   const leftArm = sprite('left-arm', 12);
@@ -82,21 +84,28 @@
     table.pose(step(rolling, 38, 8));
     drawCat(x, rolling, wrapped ? t - duration : t);
 
-    // On small screens the two leaders open a gap for the landing, then
+    // On small screens the leaders open a gap for the landing, then
     // ease back to their original spacing while the cart re-enters.
     const free = width - start - cartWidth;
-    const lead = Math.max(73, free / 3);
+    const entry = duckLead + 21;
+    const pairGap = 84;
+    const lead = Math.min(free / 3, free - entry - pairGap - 22);
     const extra = Math.max(0, 135 - lead) * Math.min(t / crossing, 1, (route - distance) / (start + cartWidth));
-    const center = offset => (rolling + offset + extra + 35) % route - 35;
-    const blueX = center(lead);
+    const center = (offset, entry) => (rolling + offset + extra + entry) % route - entry;
+    const blueX = center(lead, 35);
     ball.el.style.transform = `translateX(${px(blueX - 34)}px)`;
     ball.pose(step(blueX + 35, 79, 16));
 
-    const blackX = center(Math.max(lead + 78, (free + lead) / 2));
-    const wave = (blackX - width * .8) / 30;
+    // Wrap the pair together with the duck's beak just outside the left edge.
+    const blackX = center(Math.max(lead + pairGap, (free + lead - duckLead) / 2), entry);
+    const wave = (blackX - width * .84) / 30;
     const pause = Math.max(0, 1 - Math.abs(wave - 1)) * 30;
-    black.el.style.transform = `translateX(${px(blackX - pause - 35)}px)`;
-    black.pose(wave >= 0 && wave < 1 ? 3 + Math.floor(wave * 4) % 2 : step(blackX + 35 - pause, 25, 4));
+    const waving = wave >= 0 && wave < 1;
+    const pairX = blackX - pause;
+    black.el.style.transform = `translateX(${px(pairX - 35)}px)`;
+    duck.el.style.transform = `translateX(${px(pairX + duckLead - 21)}px)`;
+    black.pose(waving ? 3 + Math.floor(wave * 4) % 2 : step(pairX + entry, 25, 4));
+    duck.pose(waving ? 8 + Math.round(2 * Math.sin(Math.PI * wave)) : step(pairX + entry, 21, 8));
   }
 
   function tick(time) {
