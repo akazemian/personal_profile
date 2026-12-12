@@ -53,7 +53,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   justify-content: space-around;
   position: relative;
   overflow: hidden;
-  height: min(128px, 16.7vw);
+  height: min(154px, 20.1vw);
   border-bottom: 1px solid var(--rule);
   container-type: inline-size;
 }
@@ -78,32 +78,30 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 .citizen.microduck { --units: 31; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); transform-origin: bottom center; }
 .citizen.gold { --units: 60; aspect-ratio: 96 / 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
-.citizen.ball { --units: 36.6; background-image: url("../img/robots/ball-metal.png"); }
-.citizen.r2d2 { --units: 27.6; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
-.citizen.b2emo { --units: 39; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
-.cart { --units: 161; position: relative; aspect-ratio: 161 / 105; }
+.citizen.ball { --units: 85.4; background-image: url("../img/robots/ball-metal.png"); }
+.citizen.r2d2 { --units: 64.4; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
+.citizen.b2emo { --units: 91; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
+.cart { --units: 235; position: relative; aspect-ratio: 235 / 105; }
 .cart .biped {
-  --units: 52.8;
-  bottom: calc(-.6 * var(--unit));
+  --units: 123.2;
+  bottom: calc(-1.4 * var(--unit));
   background-image: url("../img/robots/walker-metal.png");
 }
 .cart .table {
   --units: 116;
   aspect-ratio: 146 / 52;
-  left: calc(45 * var(--unit));
+  left: calc(119 * var(--unit));
   background-image: url("../img/robots/yam-table.png");
 }
-/* The walker's hand is just below the tabletop. */
+/* Connect the walker's hand to the back edge of the table. */
 .cart .table::before {
   content: "";
   position: absolute;
-  bottom: 58%;
-  left: 1%;
-  width: 8%;
-  height: 20%;
-  border: calc(2 * var(--unit)) solid #161720;
-  border-top: none;
-  background: #848c9c;
+  bottom: 84%;
+  left: -8%;
+  width: 11%;
+  aspect-ratio: 24 / 54;
+  background: url("../img/robots/push-bar.svg") center / contain no-repeat;
 }
 .cart .yam {
   --units: 70;
@@ -111,9 +109,9 @@ main { max-width: var(--wrap); margin-inline: auto; }
   bottom: calc(35 * var(--unit));
   background-image: url("../img/robots/yam-arm.png?v=2");
 }
-.cart .left-arm { left: calc(42 * var(--unit)); }
+.cart .left-arm { left: calc(116 * var(--unit)); }
 .cart .right-arm {
-  left: calc(98 * var(--unit));
+  left: calc(172 * var(--unit));
   transform: scaleX(-1);
 }
 .street-toggle {

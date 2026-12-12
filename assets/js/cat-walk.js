@@ -29,7 +29,7 @@
   const speed = 46;
   const crossing = 5.6; // seconds from trailing the cart to walking ahead
   const deck = 34;
-  const cartWidth = 161;
+  const cartWidth = 235;
   const compactWidth = 100 / .12; // street width in sprite units at the mobile scale
   let scale, width, start, gap, duration;
   let playing = !reducedMotion.matches;
@@ -53,9 +53,9 @@
     const approach = (gap - 73) * run ** 2;
     const across = 42 * walk;
     // Land between the YAM bases, then walk to the edge.
-    const flight = .45 * up + .55 * ease(up);
-    const offset = -gap + approach + 148 * flight + across + 67 * down;
-    const lift = deck * (up - down) + 216 * up * (1 - up) + 66 * down * (1 - down);
+    const flight = .22 * up + .78 * ease(up);
+    const offset = -gap + approach + (cartWidth - 13) * flight + across + 67 * down;
+    const lift = deck * (up - down) + 364 * up * (1 - up) + 66 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
       Math.sin(Math.PI * phase(t, 3.2, 3.45)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
@@ -134,29 +134,30 @@
     const x = start + distance - (wrapped ? route : 0);
     cart.style.transform = `translateX(${px(x)}px)`;
     const rolling = x + cartWidth;
-    walker.pose(step(rolling, 16, 8));
+    walker.pose(step(rolling, 36, 8));
     table.pose(step(rolling, 30, 8));
     drawCat(x, rolling, wrapped ? t - duration : t);
 
     // Keep space ahead of the cart for the orange cat's landing.
     const free = width - start - cartWidth;
-    const spacing = Math.max(70, (free - 220) / 5);
-    const lead = 45 + spacing;
-    const r2Lead = lead + 24 + spacing;
-    const beeLead = r2Lead + 34 + spacing;
-    const catLead = beeLead + 50 + spacing;
+    const spacing = Math.max(0, (free - 496) / 5);
+    const lead = 116 + spacing;
+    const r2Lead = lead + 72 + spacing;
+    const beeLead = r2Lead + 92 + spacing;
+    // The cat pauses to wave and crouch as B2EMO glides forward.
+    const catLead = beeLead + 120 + spacing;
     const center = (offset, entry) => (rolling + offset + entry) % route - entry;
-    const blueX = center(lead, 18.3);
-    ball.el.style.transform = `translateX(${px(blueX - 18.3)}px)`;
-    ball.pose(step(blueX + 18.3, 42, 16));
+    const blueX = center(lead, 42.7);
+    ball.el.style.transform = `translateX(${px(blueX - 42.7)}px)`;
+    ball.pose(step(blueX + 42.7, 99, 16));
 
     // Keep both bases on the street. Only the head and dome move in the frames.
-    const r2X = center(r2Lead, 13.8);
-    const beeX = center(beeLead, 19.5);
-    r2.el.style.transform = `translateX(${px(r2X - 13.8)}px)`;
-    bee.el.style.transform = `translateX(${px(beeX - 19.5)}px)`;
-    r2.pose(step(r2X + 13.8, 156, 24));
-    bee.pose(step(beeX + 19.5, 118, 24));
+    const r2X = center(r2Lead, 32.2);
+    const beeX = center(beeLead, 45.5);
+    r2.el.style.transform = `translateX(${px(r2X - 32.2)}px)`;
+    bee.el.style.transform = `translateX(${px(beeX - 45.5)}px)`;
+    r2.pose(step(r2X + 32.2, 156, 24));
+    bee.pose(step(beeX + 45.5, 118, 24));
 
     // Wrap the pair together with the duck's beak just outside the left edge.
     drawChase(center(catLead, duckLead + 16));
