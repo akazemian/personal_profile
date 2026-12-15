@@ -325,7 +325,7 @@ main { padding: 0 var(--gutter); }
   margin: clamp(2.5rem, 6vw, 4rem) auto 0;
 }
 .demo {
-  /* Leave room for the heading and caption around the 16:9 player on laptops. */
+  /* Leave room for the introduction above the 16:9 player on laptops. */
   max-width: clamp(45rem, (100svh - 14.5rem) * 16 / 9, var(--wrap));
   scroll-margin-top: clamp(1.5rem, 4vh, 3rem);
   container-type: inline-size;
@@ -346,29 +346,21 @@ main { padding: 0 var(--gutter); }
   color: var(--ink-soft);
   text-wrap: pretty;
 }
-.demo figure { margin: clamp(1.125rem, 2.4cqw, 1.75rem) 0 0; }
-.demo video { display: block; width: 100%; height: auto; border-radius: .35rem; }
-.demo figcaption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  margin-top: .75rem;
-  font-size: .975rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  text-wrap: pretty;
-}
-.demo figcaption a {
+.demo-intro a {
   color: var(--accent);
-  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: .22em;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
-.demo figcaption a:hover, .demo figcaption a:focus-visible { text-decoration-color: currentColor; }
+.demo-intro a:hover, .demo-intro a:focus-visible { text-decoration-color: currentColor; }
+.demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(1.125rem, 2.4cqw, 1.75rem);
+  border-radius: .35rem;
+}
 
 /* ---------- publications ---------- */
 
