@@ -78,14 +78,16 @@ main { max-width: var(--wrap); margin-inline: auto; }
 }
 .citizen.microduck { --units: 31; aspect-ratio: 3 / 4; background-image: url("../img/robots/microduck.png"); transform-origin: bottom center; }
 .citizen.gold { --units: 78; aspect-ratio: 96 / 78; transform-origin: bottom center; background-image: url("../img/cats/gold-walk.png"); }
+.citizen.walle { --units: 88; aspect-ratio: 128 / 120; background-image: url("../img/robots/walle.png"); }
 .citizen.ball { --units: 85.4; background-image: url("../img/robots/ball-metal.png"); }
 .citizen.r2d2 { --units: 64.4; aspect-ratio: 68 / 96; background-image: url("../img/robots/r2d2.png"); }
 .citizen.b2emo { --units: 91; aspect-ratio: 84 / 80; background-image: url("../img/robots/b2emo.png"); }
 .cart { --units: 235; position: relative; aspect-ratio: 235 / 105; }
-.cart .biped {
-  --units: 123.2;
-  bottom: calc(-1.4 * var(--unit));
-  background-image: url("../img/robots/walker-metal.png");
+.cart .baymax {
+  --units: 95;
+  aspect-ratio: 1;
+  left: calc(22 * var(--unit));
+  background-image: url("../img/robots/baymax.png");
 }
 .cart .table {
   --units: 116;
@@ -93,7 +95,7 @@ main { max-width: var(--wrap); margin-inline: auto; }
   left: calc(119 * var(--unit));
   background-image: url("../img/robots/yam-table.png");
 }
-/* Connect the walker's hand to the back edge of the table. */
+/* Connect Baymax's hands to the back edge of the table. */
 .cart .table::before {
   content: "";
   position: absolute;

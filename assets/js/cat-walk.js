@@ -15,6 +15,7 @@
     };
   }
 
+  const walle = sprite('walle', 64);
   const ball = sprite('ball', 16);
   const r2 = sprite('r2d2', 24);
   const bee = sprite('b2emo', 24);
@@ -23,7 +24,7 @@
   const duckLead = 82;
   const walkStride = 32.76;
   const pairEntry = duckLead + 16;
-  const walker = sprite('biped', 8);
+  const baymax = sprite('baymax', 24);
   const table = sprite('table', 8);
   const leftArm = sprite('left-arm', 12);
   const rightArm = sprite('right-arm', 12);
@@ -36,6 +37,7 @@
   let scale, width, start, gap, duration;
   let playing = !reducedMotion.matches;
   let intro = true;
+  let lap = 0;
   let elapsed = 0;
   let lastTime;
   let request;
@@ -55,9 +57,9 @@
     const approach = (gap - 82) * run ** 2;
     const across = 42 * walk;
     // Land between the YAM bases, then walk to the edge.
-    const flight = .22 * up + .78 * ease(up);
+    const flight = .13 * up + .87 * ease(up);
     const offset = -gap + approach + (cartWidth - 13) * flight + across + 62 * down;
-    const lift = deck * (up - down) + 364 * up * (1 - up) + 66 * down * (1 - down);
+    const lift = deck * (up - down) + 380 * up * (1 - up) + 66 * down * (1 - down);
     const angle = -19 * Math.sin(2 * Math.PI * up) - 10 * Math.sin(2 * Math.PI * down);
     const crouch = Math.sin(Math.PI * phase(t, 1.95, 2.17)) +
       Math.sin(Math.PI * phase(t, 3.2, 3.45)) + Math.sin(Math.PI * phase(t, crossing, crossing + .2));
@@ -108,7 +110,7 @@
       // A burst from the landing into a continuous gallop. Microduck
       // keeps a small lead, even as the cat closes in between bounds.
       const run = Math.max(0, t - 1.15);
-      const stride = 80 * run + 38 * (1 - Math.exp(-1.6 * run));
+      const stride = 74 * run + 38 * (1 - Math.exp(-1.6 * run));
       catX = mark - 5 * ease(phase(t, 0, .48)) + 57 * leap + stride;
       catY = 76 * leap * (1 - leap);
       duckX = mark + duckLead + 61 * dodge + stride + 11 * Math.sin(3 * run);
@@ -136,24 +138,36 @@
     const x = start + distance - (wrapped ? route : 0);
     cart.style.transform = `translateX(${px(x)}px)`;
     const rolling = x + cartWidth;
-    walker.pose(step(rolling, 36, 8));
+    // A full waddle advances 28 source pixels, scaled to the street.
+    baymax.pose(step(rolling, 28 * 95 / 112, 24));
     table.pose(step(rolling, 30, 8));
     drawCat(x, rolling, wrapped ? t - duration : t);
 
     // Keep space ahead of the cart for the orange cat's landing.
     const free = width - start - cartWidth;
-    const spacing = Math.max(0, (free - 496) / 5);
-    // Compact screens need a little extra space only while the orange
-    // cat walks ahead of the table. Close the gap as the cart wraps.
-    const extra = Math.max(0, 23 - spacing) *
-      (ease(phase(t, 1.6, crossing)) - ease(phase(t, duration - 7, duration)));
-    const lead = 93 + spacing + extra;
-    const r2Lead = lead + 67 + spacing;
+    const compact = free < 638;
+    const spacing = compact ? (free - 496) / 5 : (free - 638) / 6;
+    // Make room for the orange cat to land, then close up offscreen.
+    const extra = compact ? Math.max(0, 76 - spacing) *
+      (ease(phase(t, 1.6, crossing)) - ease(phase(t, duration - 7, duration))) : 0;
+    const lead = (compact ? 70 : 146) + spacing + extra;
+    const blueLead = compact ? lead : lead + 83 + spacing;
+    const r2Lead = blueLead + (compact ? 92 : 67) + spacing;
     const beeLead = r2Lead + 88 + spacing;
     // The cat pauses to wave and crouch as B2EMO glides forward.
     const catLead = beeLead + 140 + spacing;
     const center = (offset, entry) => (rolling + offset + entry) % route - entry;
-    const blueX = center(lead, 42.7);
+    // On small screens, alternate the two rolling robots after they exit.
+    const pass = lap + Math.floor((start + distance + cartWidth + lead + 44) / route);
+    const showWallE = !compact || pass % 2 === 0;
+    walle.el.style.visibility = showWallE ? '' : 'hidden';
+    ball.el.style.visibility = compact && showWallE ? 'hidden' : '';
+    const wallX = center(lead, 44);
+    walle.el.style.transform = `translateX(${px(wallX - 44)}px)`;
+    // The lower tread travels 30 shoe lengths per animation cycle.
+    walle.pose(step(wallX + 44, 30 * 4.5 * 88 / 128, 64));
+
+    const blueX = center(blueLead, 44);
     ball.el.style.transform = `translateX(${px(blueX - 42.7)}px)`;
     ball.pose(step(blueX + 42.7, 99, 16));
 
@@ -171,7 +185,11 @@
 
   function tick(time) {
     if (lastTime !== undefined) {
-      elapsed = (elapsed + Math.min(time - lastTime, 100) / 1000) % duration;
+      elapsed += Math.min(time - lastTime, 100) / 1000;
+      if (elapsed >= duration) {
+        elapsed -= duration;
+        lap++;
+      }
     }
     lastTime = time;
     draw();
