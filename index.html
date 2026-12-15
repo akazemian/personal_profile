@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://akazemian.github.io/personal_profile/">
 
-  <link rel="stylesheet" href="assets/css/main.css?v=33">
+  <link rel="stylesheet" href="assets/css/main.css?v=corl-1">
   <link rel="stylesheet" href="assets/css/profile.css?v=yam-pair-1">
 </head>
 <body>
@@ -21,7 +21,7 @@
       <header class="topbar">
         <a class="wordmark" href="./">AK</a>
         <nav aria-label="Main navigation">
-          <a href="#demo">Demo</a>
+          <a href="#demo">Robot Demo</a>
           <a href="assets/pdf/Atlas_kazemian_CV.pdf?v=3f596802">CV</a>
           <a href="mailto:atlaskaz@stanford.edu">Email</a>
           <a href="#publications">Publications</a>
@@ -66,16 +66,20 @@
   <main>
 
     <section class="demo" id="demo" aria-labelledby="demo-title">
-      <h2 class="section-label" id="demo-title">PsiBorg at CoRL 2026</h2>
-      <div class="demo-panel">
+      <header class="demo-intro">
+        <h2 id="demo-title">Live robot demo at CoRL 2026</h2>
+        <p>Visitors set tasks for our bimanual YAM robot by arranging their own objects on the table. After we reset the scene, PsiBorg guided the robot to recreate each arrangement from a single photo.</p>
+      </header>
+      <figure>
         <video width="960" height="540" controls muted playsinline loop preload="none"
                poster="assets/img/psiborg-corl-demo.jpg" aria-label="PsiBorg live robot demo at CoRL 2026, shown at 15× speed">
           <source src="https://neuroailab.github.io/psi-website/psiborg/assets/corl-2026/corl-2026-live-demo-15x.mp4" type="video/mp4">
         </video>
-        <div>
-          <p>Check out our live robot demo at CoRL 2026! We ran our goal-conditioned policy on a bimanual robot with new goals and objects supplied by attendees.</p>
-        </div>
-      </div>
+        <figcaption>
+          <span>The same model controls both arms and predicts the time to completion.</span>
+          <a href="https://neuroailab.github.io/psiborg/?v=8098842">Read about PsiBorg <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="pubs" id="publications" aria-labelledby="publications-title">
